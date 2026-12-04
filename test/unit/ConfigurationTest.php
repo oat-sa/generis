@@ -49,6 +49,11 @@ class ConfigurationTest extends TestCase
      */
     public const UNSUPPORTED_PHP_MAJOR_VERSION = 9;
 
+    private static function supportedPhpMax(): string
+    {
+        return PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION . '.x';
+    }
+
     public function testPhPConstant()
     {
         $this->assertNotEquals(
@@ -116,7 +121,7 @@ class ConfigurationTest extends TestCase
         $this->assertTrue($php->isOptional());
 
         // max & min test.
-        $php = new common_configuration_PHPRuntime('7.4', '8.5.x');
+        $php = new common_configuration_PHPRuntime('7.4', self::supportedPhpMax());
         $report = $php->check();
 
         $this->assertEquals($report->getStatus(), common_configuration_Report::VALID);
@@ -186,7 +191,7 @@ class ConfigurationTest extends TestCase
         $report = $ext->check();
         $this->assertEquals($report->getStatus(), common_configuration_Report::VALID);
 
-        $ext->setMax('8.5.x');
+        $ext->setMax(self::supportedPhpMax());
         $report = $ext->check();
         $this->assertEquals($report->getStatus(), common_configuration_Report::VALID);
 
@@ -333,7 +338,7 @@ class ConfigurationTest extends TestCase
 
     public function testComponentFactory()
     {
-        $component = common_configuration_ComponentFactory::buildPHPRuntime('5.0', '8.5.x', true);
+        $component = common_configuration_ComponentFactory::buildPHPRuntime('5.0', self::supportedPhpMax(), true);
         $this->assertInstanceOf(common_configuration_PHPRuntime::class, $component);
         $this->assertEquals($component->getMin(), '5.0');
         // 5.5.x will be replaced internally
@@ -376,7 +381,10 @@ class ConfigurationTest extends TestCase
         $this->assertInstanceOf(common_configuration_Report::class, $report);
         $this->assertEquals($report->getStatus(), common_configuration_Report::VALID);
 
-        $array = ['type' => 'PHPRuntime', 'value' => ['min' => '5.0', 'max' => '8.5.x', 'optional' => true]];
+        $array = [
+            'type' => 'PHPRuntime',
+            'value' => ['min' => '5.0', 'max' => self::supportedPhpMax(), 'optional' => true],
+        ];
         $component = common_configuration_ComponentFactory::buildFromArray($array);
         $this->assertInstanceOf(common_configuration_PHPRuntime::class, $component);
         $this->assertEquals($component->getMin(), '5.0');
