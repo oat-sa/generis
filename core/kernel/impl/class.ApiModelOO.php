@@ -144,7 +144,7 @@ class core_kernel_impl_ApiModelOO extends core_kernel_impl_Api implements core_k
 
                     if (preg_match("/^http:\/\/(.*)#[a-zA-Z1-9]*/", $object)) {
                         $node->setAttribute('rdf:resource', $object);
-                    } elseif (!empty($object)) {
+                    } elseif ($object !== '') {
 
                         /**
                          * Replace the CDATA section inside XML fields by a replacement tag:
